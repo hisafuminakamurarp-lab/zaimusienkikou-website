@@ -277,7 +277,7 @@ services = head("提供サービス", "情報提供・財務とコストの相�
         <div class="tags">{tags(["税金","法律","社会制度","フリーランス","経営知識","制度改正"])}</div>
       </div>
       <div class="service-visual">
-{sv([("税金・節税の基礎知識","所得税・消費税・法人税の仕組みと対策を解説"),("法律・契約リスクへの備え","フリーランス保護法・下請法・契約書の注意点"),("社会制度の活用ガイド","補助金・助成金・各種給付制度の最新情報"),("経営知識のアップデート","資金繰り・財務管理・事業計画の基礎")])}
+{sv([("税金・節税の基礎知識","所得税・消費税・法人税の仕組みと対策を解説"),("法律・契約リスクへの備え","フリーランス保護法・取適法（旧下請法）・契約書の注意点"),("社会制度の活用ガイド","補助金・助成金・各種給付制度の最新情報"),("経営知識のアップデート","資金繰り・財務管理・事業計画の基礎")])}
       </div>
     </div>
 
@@ -445,9 +445,14 @@ contact = head("お問い合わせ", "一般社団法人 中小企業財務支�
     var params=new URLSearchParams();
     data.forEach(function(v,k){{params.append(k,v);}});
     params.append('page',location.href);
-    var res=await fetch(GAS_URL,{{method:'POST',body:params}});
-    var json=await res.json();
-    if(!json.ok)throw new Error(json.error||'gas');
+    // 30秒たっても返事がなければ打ち切り、予備の経路に回す
+    var ctrl=new AbortController();
+    var timer=setTimeout(function(){{ctrl.abort();}},30000);
+    try{{
+      var res=await fetch(GAS_URL,{{method:'POST',body:params,signal:ctrl.signal}});
+      var json=await res.json();
+      if(!json.ok)throw new Error(json.error||'gas');
+    }}finally{{clearTimeout(timer);}}
   }}
   async function sendToFormspree(data){{
     var res=await fetch(FORMSPREE_URL,{{method:'POST',body:data,headers:{{'Accept':'application/json'}}}});
@@ -472,7 +477,11 @@ contact = head("お問い合わせ", "一般社団法人 中小企業財務支�
       var data=new FormData(form);
       if(GAS_URL){{
         try{{await sendToGas(data);}}
-        catch(gasErr){{await sendToFormspree(data);}}
+        catch(gasErr){{
+          // 件名で「本来の受付が動いていない」と気づけるようにする
+          data.set('_subject','【要確認・予備経路で受信】中小企業財務支援機構 お問い合わせ');
+          await sendToFormspree(data);
+        }}
       }}else{{
         await sendToFormspree(data);
       }}
@@ -626,7 +635,7 @@ column = head("コラム", "中小企業・個人事業主の経営に役立つ�
 write("column.html", column)
 
 # ---------------- 404 / robots / sitemap ----------------
-nf = head("ページが見つかりません", "お探しのページは見つかりませんでした。", "404.html").replace("<head>", '<head>\n<meta name="robots" content="noindex">') + nav("") + f"""<main>
+nf = head("ページが見つかりません", "お探しのページは見つかりませんでした。", "404.html").replace("<head>", '<head>\n<base href="/">\n<meta name="robots" content="noindex">') + nav("") + f"""<main>
 <section class="thanks">
   <div>
     <div class="section-label">404 Not Found</div>

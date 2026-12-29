@@ -141,9 +141,14 @@
     var params=new URLSearchParams();
     data.forEach(function(v,k){params.append(k,v);});
     params.append('page',location.href);
-    var res=await fetch(GAS_URL,{method:'POST',body:params});
-    var json=await res.json();
-    if(!json.ok)throw new Error(json.error||'gas');
+    // 30秒たっても返事がなければ打ち切り、予備の経路に回す
+    var ctrl=new AbortController();
+    var timer=setTimeout(function(){ctrl.abort();},30000);
+    try{
+      var res=await fetch(GAS_URL,{method:'POST',body:params,signal:ctrl.signal});
+      var json=await res.json();
+      if(!json.ok)throw new Error(json.error||'gas');
+    }finally{clearTimeout(timer);}
   }
   async function sendToFormspree(data){
     var res=await fetch(FORMSPREE_URL,{method:'POST',body:data,headers:{'Accept':'application/json'}});
@@ -168,7 +173,11 @@
       var data=new FormData(form);
       if(GAS_URL){
         try{await sendToGas(data);}
-        catch(gasErr){await sendToFormspree(data);}
+        catch(gasErr){
+          // 件名で「本来の受付が動いていない」と気づけるようにする
+          data.set('_subject','【要確認・予備経路で受信】中小企業財務支援機構 お問い合わせ');
+          await sendToFormspree(data);
+        }
       }else{
         await sendToFormspree(data);
       }
