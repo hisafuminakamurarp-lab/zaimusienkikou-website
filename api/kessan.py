@@ -10,6 +10,7 @@ import hmac
 import html
 import json
 import os
+import sys
 import time
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import parse_qs
@@ -25,11 +26,15 @@ def settings():
     uid = os.environ.get("KESSAN_ID", "").strip()
     pw = os.environ.get("KESSAN_PASS", "").strip()
     raw = os.environ.get("KESSAN_DATA", "").strip()
-    if not uid or len(pw) < MIN_PASS or not raw:
+    # 値そのものは記録しない。どの設定が足りないかだけを残す
+    ng = [k for k, bad in (("KESSAN_ID", not uid), ("KESSAN_PASS", len(pw) < MIN_PASS), ("KESSAN_DATA", not raw)) if bad]
+    if ng:
+        print("kessan: 設定が条件に合わない:", ", ".join(ng), file=sys.stderr, flush=True)
         return None
     try:
         data = json.loads(base64.b64decode(raw).decode("utf-8"))
     except ValueError:
+        print("kessan: KESSAN_DATA を読み取れない", file=sys.stderr, flush=True)
         return None
     return uid, pw, data
 
