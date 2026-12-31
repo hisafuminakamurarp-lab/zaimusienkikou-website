@@ -307,3 +307,33 @@ a.card:hover,.card.hover:hover{transform:translateY(-4px);box-shadow:0 12px 32px
 .col-body p{font-size:13px;color:var(--gray);line-height:1.8}
 @media (max-width:980px){.col-grid{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:600px){.col-grid{grid-template-columns:1fr}}
+
+/* 決算書（ログイン後） */
+.bs-section{padding-top:72px}
+.bs-card{background:#fff;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:12px;padding:40px 44px 44px;margin-bottom:40px;box-shadow:0 8px 28px rgba(26,39,68,.05)}
+.bs-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 20px;margin-bottom:20px}
+.bs-head h2{font-family:'Noto Serif JP',serif;font-size:22px;color:var(--navy);font-weight:700;line-height:1.5;letter-spacing:.02em}
+.bs-head p{font-size:13px;color:var(--gray)}
+.bs-table{width:100%;border-collapse:collapse;font-size:15px;color:var(--text)}
+.bs-table th,.bs-table td{padding:11px 16px;border-bottom:1px solid var(--gray-light);text-align:left;line-height:1.6}
+.bs-table th{color:var(--gray);font-size:12px;font-weight:500;padding-top:6px;padding-bottom:6px;letter-spacing:.08em}
+.bs-table th:last-child,.bs-table td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bs-table .h td{font-family:'Noto Serif JP',serif;font-weight:700;color:var(--gold);padding-top:26px;border-bottom:2px solid var(--gold-light)}
+.bs-table .k td{font-weight:700;color:var(--navy);border-bottom:none;padding-top:16px;padding-bottom:4px}
+.bs-table .u td{font-weight:700;color:var(--navy)}
+.bs-table .s td{color:var(--gray);font-size:14px}
+.bs-table .s td:first-child{padding-left:2.6em}
+.bs-table .t td{font-weight:700;color:var(--navy);background:var(--gold-pale);border-bottom:none}
+.bs-table .g td{font-weight:700;color:#fff;background:var(--navy);border-bottom:none;font-size:16px;padding-top:14px;padding-bottom:14px}
+.bs-table .t+.g td{border-top:4px solid #fff}
+.bs-notes{padding:0 4px}
+@media (max-width:600px){
+  .bs-section{padding-top:48px}
+  .bs-card{padding:26px 16px 24px;margin-bottom:28px}
+  .bs-head h2{font-size:19px}
+  .bs-table th,.bs-table td{padding-left:10px;padding-right:10px}
+  .bs-table .s td:first-child{padding-left:2em}
+  .bs-table .g td{font-size:15px}
+}
+.kessan-login{max-width:480px;margin:0 auto}
+.kessan-out{margin-top:40px;text-align:center}

@@ -1,0 +1,4 @@
+{
+  "functions": { "api/kessan.py": { "includeFiles": "api/_lib/**" } },
+  "rewrites": [{ "source": "/kessan", "destination": "/api/kessan" }]
+}

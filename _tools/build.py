@@ -634,6 +634,18 @@ column = head("コラム", "中小企業・個人事業主の経営に役立つ�
 """
 write("column.html", column)
 
+# ---------------- kessan（会員・理事向け・ログインが必要） ----------------
+# 枠だけを作る。中身は api/kessan.py がログイン後に入れる。他のページからはリンクしない（2026-12-31 中村さん）
+# このリポジトリは公開なので、決算の数字はここに書かない
+kessan = head("決算書（会員・理事向け）", "会員・理事向けのページです。", "kessan").replace("<head>", '<head>\n<base href="/">\n<meta name="robots" content="noindex,nofollow">') + nav("") + page_hero(
+    "Members Only", "決算書", "会員・理事向けのページです。内容の転送・転載はご遠慮ください。", "決算書") + f"""<main>
+<!--KESSAN_MAIN--></main>
+{FOOT}</body>
+</html>
+"""
+os.makedirs(os.path.join(OUT, "api", "_lib"), exist_ok=True)
+write("api/_lib/kessan_shell.html", kessan)
+
 # ---------------- 404 / robots / sitemap ----------------
 nf = head("ページが見つかりません", "お探しのページは見つかりませんでした。", "404.html").replace("<head>", '<head>\n<base href="/">\n<meta name="robots" content="noindex">') + nav("") + f"""<main>
 <section class="thanks">
